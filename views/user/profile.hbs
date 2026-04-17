@@ -1,0 +1,52 @@
+<div class="profile-container">
+    <h1>Profil uporabnika: {{user.username}}</h1>
+    <hr>
+    
+    <div class="profile-header">
+        <div>
+            {{#if user.imagePath}}
+                <img src="{{user.imagePath}}" alt="{{user.username}}" class="user-avatar user-avatar-lg">
+            {{else}}
+                <div class="user-avatar user-avatar-lg user-avatar-placeholder">Brez slike</div>
+            {{/if}}
+        </div>
+
+        <div class="stats-box">
+            <h3>Statistika</h3>
+            <p>Število vprašanj: <strong>{{stats.questionCount}}</strong></p>
+            <p>Število odgovorov: <strong>{{stats.commentCount}}</strong></p>
+            <p>Skupna ocena odgovorov: <strong>{{stats.totalRating}}</strong></p>
+        </div>
+    </div>
+
+    {{#if isMyProfile}}
+        <hr>
+        <h3>{{#if user.imagePath}}Zamenjaj sliko{{else}}Dodaj sliko{{/if}}</h3>
+        <form action="/users/{{session.userId}}" method="post" enctype="multipart/form-data">
+            <input type="file" name="image">
+            <div class="submit-area">
+                <input type="submit" value="{{#if user.imagePath}}Zamenjaj{{else}}Dodaj{{/if}}" class="btn btn-primary">
+            </div>
+        </form>
+    {{/if}}
+    
+    <div style="margin: 2rem 0;">
+        <div class="profile-field">
+            <label>Uporabniško ime</label>
+            <p>{{user.username}}</p>
+        </div>
+        
+        {{#if isMyProfile}}
+        <div class="profile-field">
+            <label>E-poštni naslov</label>
+            <p>{{user.email}}</p>
+        </div>
+        {{/if}}
+    </div>
+
+    {{#if isMyProfile}}
+    <div class="submit-area">
+        <a href="/users/logout" class="btn btn-danger" style="display: block; text-align: center;">Odjava</a>
+    </div>
+    {{/if}}
+</div>

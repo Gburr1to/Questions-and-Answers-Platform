@@ -1,0 +1,33 @@
+<h1>{{title}}</h1>
+
+{{#each questions}}
+    <div class="question-card">
+        <div style="flex: 1;">
+            <h2 style="margin: 0;">{{name}}</h2>
+            <p>{{description}}</p>
+            <div class="meta">
+                Čas objave: <span>{{createdAt}}</span>
+            </div>
+            <div class="activity-info">
+                Ogledi: <strong>{{views}}</strong> | 
+                Odgovori: <strong>{{commentCount}}</strong>
+                {{#if ../isHot}}
+                    | Vročina: <span class="hot-badge">{{hotness}}</span>
+                {{/if}}
+            </div>
+            
+            <a href="/questions/{{_id}}" class="btn btn-primary">Preberi!</a>
+        </div>
+
+        <div class="user-meta-block">
+            {{#if postedBy.imagePath}}
+                <img src="{{postedBy.imagePath}}" alt="{{postedBy.username}}" class="user-avatar user-avatar-sm">
+            {{else}}
+                <div class="user-avatar user-avatar-sm user-avatar-placeholder"></div>
+            {{/if}}
+            <div style="margin-top: 0.3rem;">
+                <a href="/users/{{postedBy._id}}">{{postedBy.username}}</a>
+            </div>
+        </div>
+    </div>
+{{/each}}

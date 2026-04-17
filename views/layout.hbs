@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li><a href='/'>Domov</a></li>
+        <li><a href='/questions/hot'>Vroča vprašanja</a></li>
+        {{#if session.userId}}
+        <li><a href='/users/profile'>Profil</a></li>
+        <li><a href='/questions/publish'>Objavi vprašanje</a></li>
+        <li><a href='/questions/myquestions'>Moja vprašanja</a></li>
+        <li style="margin-left: auto;"><a href='/users/logout' class="btn btn-danger" style="color: inherit; border: none; padding: 5px 10px;">Odjava</a></li>
+        {{else}}
+        <li style="margin-left: auto;"><a href='/users/login'>Prijava</a></li>
+        <li><a href='/users/register' class="btn btn-primary">Registracija</a></li>
+        {{/if}}
+      </ul>
+    </nav>
+    <main class="container">
+      {{{body}}}
+    </main>
+  </body>
+</html>

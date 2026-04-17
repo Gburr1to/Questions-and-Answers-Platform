@@ -1,0 +1,157 @@
+<div class="question-container question-container-flex">
+        <div style="flex: 1;">
+        <h1 style="margin-bottom: 0.5rem;">{{question.name}}</h1>
+        <p>{{question.description}}</p>
+        <div class="meta" style="margin-bottom: 0;">
+            Čas: <span>{{question.createdAt}}</span> | Ogledi: <strong>{{question.views}}</strong>
+        </div>
+
+        {{#if session.userId}}
+            {{#ifCond session.userId "==" question.postedBy._id}}
+                <div style="margin-top: 1rem;">
+                    <form action="/questions/{{question._id}}/remove" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Izbriši vprašanje</button>
+                    </form>
+                </div>
+            {{/ifCond}}
+        {{/if}}
+    </div>
+    <div class="user-meta-block">
+        {{#if question.postedBy.imagePath}}
+            <img src="{{question.postedBy.imagePath}}" alt="{{question.postedBy.username}}" class="user-avatar user-avatar-sm">
+        {{else}}
+            <div class="user-avatar user-avatar-sm user-avatar-placeholder"></div>
+        {{/if}}
+        <div style="margin-top: 0.3rem;">
+            <a href="/users/{{question.postedBy._id}}">{{question.postedBy.username}}</a>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<h2>Komentarji in odgovori:</h2>
+{{#each comments}}
+    <div class="comment-card {{#if isAccepted}}accepted-comment{{/if}}">
+        <div class="user-meta-block user-meta-block-sm">
+            {{#if postedBy.imagePath}}
+                <img src="{{postedBy.imagePath}}" alt="{{postedBy.username}}" class="user-avatar user-avatar-xs">
+            {{else}}
+                <div class="user-avatar user-avatar-xs user-avatar-placeholder"></div>
+            {{/if}}
+            <div style="font-size: 0.75rem; margin-top: 0.2rem;">
+                <a href="/users/{{postedBy._id}}">{{postedBy.username}}</a>
+            </div>
+        </div>
+
+        <div style="flex: 1;">
+            <p>{{body}}</p>
+            <div class="meta" style="margin: 0;">
+                Upvotes: <strong>{{upvoteCount}}</strong> | 
+                Downvotes: <strong>{{downvoteCount}}</strong>
+                {{#if isAccepted}}
+                    | <span style="color: var(--success-color); font-weight: bold;">✓ Sprejet odgovor</span>
+                {{/if}}
+            </div>
+
+            <div class="actions">
+                <form action="/comments/{{_id}}/upvote" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-upvote btn-sm">↑</button>
+                </form>
+                <form action="/comments/{{_id}}/downvote" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-downvote btn-sm">↓</button>
+                </form>
+
+                {{#ifCond ../session.userId "==" ../question.postedBy._id}}
+                    {{#unless isAccepted}}
+                    <form action="/comments/{{_id}}/accept" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-accept btn-sm">Sprejmi</button>
+                    </form>
+                    {{/unless}}
+                {{/ifCond}}
+
+                {{#if ../session.userId}}
+                    <button class="btn btn-primary btn-sm" onclick="document.getElementById('reply-form-{{_id}}').style.display='block'">Odgovori</button>
+                {{/if}}
+
+                {{#ifCond ../session.userId "==" postedBy._id}}
+                    <form action="/comments/{{_id}}/remove" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Izbriši</button>
+                    </form>
+                {{/ifCond}}
+            </div>
+
+            <!-- Obrazec za odgovor -->
+            <div id="reply-form-{{_id}}" class="reply-form-container" style="display:none;">
+                <form action="/comments/create" method="POST">
+                    <textarea name="body" placeholder="Vnesi svoj odgovor..." required rows="2" style="font-size: 0.9rem;"></textarea>
+                    <input type="hidden" name="questionId" value="{{../question._id}}">
+                    <input type="hidden" name="postedBy" value="{{../session.userId}}">
+                    <input type="hidden" name="parentComment" value="{{_id}}">
+                    <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+                        <button type="submit" class="btn btn-primary btn-sm">Objavi</button>
+                        <button type="button" class="btn btn-cancel btn-sm" onclick="document.getElementById('reply-form-{{_id}}').style.display='none'">Prekliči</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Prikaz odgovorov (podkomentarjev) -->
+            {{#if replies}}
+                <div class="replies-container">
+                    {{#each replies}}
+                        <div class="comment-card reply-card">
+                            <div class="user-meta-block-sm" style="min-width: 50px;">
+                                {{#if postedBy.imagePath}}
+                                    <img src="{{postedBy.imagePath}}" alt="{{postedBy.username}}" class="user-avatar user-avatar-xxs">
+                                {{else}}
+                                    <div class="user-avatar user-avatar-xxs user-avatar-placeholder"></div>
+                                {{/if}}
+                                <div style="font-size: 0.7rem; margin-top: 0.1rem;">
+                                    <a href="/users/{{postedBy._id}}">{{postedBy.username}}</a>
+                                </div>
+                            </div>
+                            <div style="flex: 1;">
+                                <p style="font-size: 0.9rem;">{{body}}</p>
+                                <div class="meta" style="font-size: 0.75rem; margin: 0;">
+                                    Upvotes: <strong>{{upvoteCount}}</strong> | Downvotes: <strong>{{downvoteCount}}</strong>
+                                </div>
+                                <div class="actions" style="margin-top: 0.5rem;">
+                                    <form action="/comments/{{_id}}/upvote" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-upvote btn-xs">↑</button>
+                                    </form>
+                                    <form action="/comments/{{_id}}/downvote" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-downvote btn-xs">↓</button>
+                                    </form>
+                                    {{#ifCond ../../session.userId "==" postedBy._id}}
+                                        <form action="/comments/{{_id}}/remove" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-danger btn-xs">Izbriši</button>
+                                        </form>
+                                    {{/ifCond}}
+                                </div>
+                            </div>
+                        </div>
+                    {{/each}}
+                </div>
+            {{/if}}
+        </div>
+    </div>
+{{else}}
+    <p>Še ni komentarjev. Bodi prvi!</p>
+{{/each}}
+
+<hr>
+
+{{#if session.userId}}
+    <h3>Dodaj komentar na vprašanje:</h3>
+    <form action="/comments/create" method="POST">
+        <textarea name="body" placeholder="Vnesi svoj komentar/odgovor..." required rows="4"></textarea>
+        <input type="hidden" name="questionId" value="{{question._id}}">
+        <input type="hidden" name="postedBy" value="{{session.userId}}">
+        
+        <div class="submit-area">
+            <button type="submit" class="btn btn-primary">Objavi komentar</button>
+        </div>
+    </form>
+{{else}}
+    <p><a href="/users/login">Prijavi se</a>, da lahko oddaš komentar.</p>
+{{/if}}
