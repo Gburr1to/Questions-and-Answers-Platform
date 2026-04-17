@@ -1,4 +1,4 @@
-# Assignment 3: Questions and Answers Platform
+# Questions and Answers Platform
 
 A simple web application (similar to Stack Overflow) that allows posting questions, commenting, and rating answers.
 
